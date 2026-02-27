@@ -1,0 +1,2533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="S2A Food Scanner - AI-Powered Nutrition Tracker">
+  <meta name="theme-color" content="#4BA52E">
+  
+  <title>S2A Food Scanner - AI Nutrition Tracker</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- CSS Variables for Index -->
+  <style>
+    :root {
+      --primary-green: #4BA52E;
+      --primary-green-light: #6BC248;
+      --primary-green-dark: #3A8422;
+      --gradient-rainbow: linear-gradient(135deg, #FF6B35, #F7931E, #FFD93D, #10B981, #00D4FF, #6366F1, #A855F7, #EC4899);
+    }
+
+    /* Enhanced Footer Styles */
+    .footer-bottom {
+      text-align: center !important;
+      padding: 2rem 1rem !important;
+      background: rgba(0, 0, 0, 0.3);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer-bottom p {
+      color: rgba(255, 255, 255, 0.8) !important;
+      font-size: 0.9rem !important;
+      margin-bottom: 1rem !important;
+      font-weight: 500 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .designer-credit {
+      margin-top: 0.5rem !important;
+    }
+
+    .designer-credit a {
+      font-size: 1.1rem !important;
+      font-weight: 800 !important;
+      background: var(--gradient-rainbow) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      background-clip: text !important;
+      background-size: 400% 400% !important;
+      animation: colorChange 8s ease infinite !important;
+      text-decoration: none !important;
+      transition: transform 0.3s ease !important;
+      position: relative !important;
+      padding: 3px 15px !important;
+      display: inline-block !important;
+    }
+
+    .designer-credit a::before {
+      content: '✨' !important;
+      position: absolute !important;
+      left: -5px !important;
+      animation: sparkleFloat 2s ease-in-out infinite !important;
+    }
+
+    .designer-credit a::after {
+      content: '✨' !important;
+      position: absolute !important;
+      right: -5px !important;
+      animation: sparkleFloat 2s ease-in-out infinite 0.5s !important;
+    }
+
+    @keyframes sparkleFloat {
+      0%, 100% { transform: translateY(-50%) scale(1); opacity: 1; }
+      50% { transform: translateY(-50%) scale(1.3); opacity: 0.7; }
+    }
+
+    .designer-credit a:hover {
+      transform: scale(1.1) !important;
+    }
+
+    /* ============ AI SCANNER LOADING OVERLAY ============ */
+    .ai-loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(15px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .ai-loading-overlay.active {
+      display: flex;
+    }
+
+    .ai-loading-content {
+      text-align: center;
+      color: white;
+    }
+
+    .ai-loading-spinner {
+      width: 80px;
+      height: 80px;
+      border: 5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #FF6B35;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    .ai-loading-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: var(--gradient-rainbow);
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: colorChange 3s ease infinite;
+    }
+
+    .ai-loading-subtext {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .ai-loading-food-icons {
+      display: flex;
+      gap: 15px;
+      margin-top: 25px;
+      font-size: 2rem;
+    }
+
+    .ai-loading-food-icons span {
+      animation: bounce 0.6s ease-in-out infinite;
+    }
+
+    .ai-loading-food-icons span:nth-child(1) { animation-delay: 0s; }
+    .ai-loading-food-icons span:nth-child(2) { animation-delay: 0.1s; }
+    .ai-loading-food-icons span:nth-child(3) { animation-delay: 0.2s; }
+    .ai-loading-food-icons span:nth-child(4) { animation-delay: 0.3s; }
+    .ai-loading-food-icons span:nth-child(5) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    /* ============ AI SCAN RESULT POPUP ============ */
+    .ai-result-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(15px);
+      z-index: 10001;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+      padding-top: 50px;
+      overflow-y: auto;
+    }
+
+    .ai-result-overlay.active {
+      display: flex;
+    }
+
+    .ai-result-popup {
+      background: white;
+      border-radius: 24px;
+      max-width: 550px;
+      width: 100%;
+      position: relative;
+      animation: popupIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+
+    .ai-result-header {
+      padding: 25px 20px 30px;
+      position: relative;
+      text-align: center;
+    }
+
+    .ai-result-header.healthy {
+      background: linear-gradient(135deg, #10B981, #34D399, #6EE7B7);
+    }
+
+    .ai-result-header.moderate {
+      background: linear-gradient(135deg, #F59E0B, #FBBF24, #FCD34D);
+    }
+
+    .ai-result-header.unhealthy {
+      background: linear-gradient(135deg, #EF4444, #F87171, #FCA5A5);
+    }
+
+    .ai-result-header.no-food {
+      background: linear-gradient(135deg, #6B7280, #9CA3AF, #D1D5DB);
+    }
+
+    .ai-result-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-result-close:hover {
+      background: rgba(255,255,255,0.4);
+      transform: scale(1.1);
+    }
+
+    .ai-result-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px;
+      font-size: 3.5rem;
+      border: 4px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .ai-result-food-name {
+      color: white;
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .ai-result-badge {
+      display: inline-block;
+      padding: 10px 25px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .ai-result-body {
+      padding: 25px;
+    }
+
+    .ai-result-section {
+      margin-bottom: 25px;
+    }
+
+    .ai-result-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .ai-result-section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1F2937;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #F3F4F6;
+    }
+
+    .ai-result-section-title i {
+      color: #FF6B35;
+    }
+
+    .ai-nutrition-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .ai-nutrition-item {
+      background: linear-gradient(135deg, #F9FAFB, #F3F4F6);
+      padding: 18px;
+      border-radius: 16px;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .ai-nutrition-item:hover {
+      transform: translateY(-5px);
+      border-color: #FF6B35;
+    }
+
+    .ai-nutrition-item i {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .ai-nutrition-item:nth-child(1) i { color: #EF4444; }
+    .ai-nutrition-item:nth-child(2) i { color: #F59E0B; }
+    .ai-nutrition-item:nth-child(3) i { color: #10B981; }
+    .ai-nutrition-item:nth-child(4) i { color: #6366F1; }
+
+    .ai-nutrition-item h4 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1F2937;
+    }
+
+    .ai-nutrition-item p {
+      font-size: 0.85rem;
+      color: #6B7280;
+      font-weight: 600;
+    }
+
+    .ai-benefits-list {
+      list-style: none;
+    }
+
+    .ai-benefits-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border-left: 4px solid #10B981;
+    }
+
+    .ai-benefits-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .ai-benefits-list li i {
+      color: #10B981;
+      margin-top: 2px;
+    }
+
+    .ai-benefits-list li span {
+      font-size: 0.9rem;
+      color: #1F2937;
+      font-weight: 500;
+    }
+
+    .ai-recommendation-box {
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .ai-recommendation-box.good {
+      background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+      border: 3px solid #10B981;
+    }
+
+    .ai-recommendation-box.caution {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 3px solid #F59E0B;
+    }
+
+    .ai-recommendation-box.avoid {
+      background: linear-gradient(135deg, #FEE2E2, #FECACA);
+      border: 3px solid #EF4444;
+    }
+
+    .ai-recommendation-box.unknown {
+      background: linear-gradient(135deg, #F3F4F6, #E5E7EB);
+      border: 3px solid #6B7280;
+    }
+
+    .ai-recommendation-box i {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    .ai-recommendation-box.good i { color: #10B981; }
+    .ai-recommendation-box.caution i { color: #F59E0B; }
+    .ai-recommendation-box.avoid i { color: #EF4444; }
+    .ai-recommendation-box.unknown i { color: #6B7280; }
+
+    .ai-recommendation-box p {
+      font-size: 0.95rem;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .ai-rating-stars {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      font-size: 1.5rem;
+      margin-top: 15px;
+    }
+
+    .ai-rating-stars .star-filled {
+      color: #FFD700;
+    }
+
+    .ai-rating-stars .star-empty {
+      color: #E5E7EB;
+    }
+
+    .ai-result-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .ai-result-actions button {
+      flex: 1;
+      padding: 14px 20px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ai-scan-again-btn {
+      background: linear-gradient(135deg, #FF6B35, #F7931E);
+      border: none;
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+    }
+
+    .ai-scan-again-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(255, 107, 53, 0.5);
+    }
+
+    .ai-close-btn {
+      background: white;
+      border: 2px solid #E5E7EB;
+      color: #374151;
+    }
+
+    .ai-close-btn:hover {
+      border-color: #FF6B35;
+      color: #FF6B35;
+    }
+
+    /* No Food Found Specific Styles */
+    .ai-no-food-message {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .ai-no-food-message i {
+      font-size: 4rem;
+      color: #9CA3AF;
+      margin-bottom: 15px;
+    }
+
+    .ai-no-food-message h3 {
+      font-size: 1.4rem;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    .ai-no-food-message p {
+      color: #6B7280;
+      font-size: 0.95rem;
+    }
+
+    /* Image Preview in Upload */
+    .upload-preview-container {
+      display: none;
+      margin-top: 15px;
+      position: relative;
+    }
+
+    .upload-preview-container.active {
+      display: block;
+    }
+
+    .upload-preview-image {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border-radius: 16px;
+      border: 4px solid white;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin: 0 auto;
+      display: block;
+    }
+
+    .upload-preview-remove {
+      position: absolute;
+      top: -10px;
+      right: calc(50% - 160px);
+      width: 36px;
+      height: 36px;
+      background: #EF4444;
+      border: 3px solid white;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .upload-preview-remove:hover {
+      transform: scale(1.1);
+      background: #DC2626;
+    }
+
+    .scan-food-btn {
+      margin-top: 15px;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, #10B981, #34D399);
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .scan-food-btn.active {
+      display: inline-flex;
+    }
+
+    .scan-food-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(16, 185, 129, 0.5);
+    }
+
+    .scan-food-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Error Message Box */
+    .ai-error-box {
+      background: linear-gradient(135deg, #FEE2E2, #FECACA);
+      border: 2px solid #EF4444;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .ai-error-box i {
+      font-size: 2.5rem;
+      color: #EF4444;
+      margin-bottom: 10px;
+    }
+
+    .ai-error-box h4 {
+      color: #991B1B;
+      margin-bottom: 8px;
+    }
+
+    .ai-error-box p {
+      color: #7F1D1D;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .ai-retry-btn {
+      padding: 12px 30px;
+      background: #EF4444;
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .ai-retry-btn:hover {
+      background: #DC2626;
+      transform: scale(1.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .ai-nutrition-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-result-actions {
+        flex-direction: column;
+      }
+
+      .ai-result-food-name {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Authentication Check -->
+  <script>
+    // Check if user is logged in
+    if (localStorage.getItem("isLoggedIn") !== "true") {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <!-- AI Loading Overlay -->
+  <div class="ai-loading-overlay" id="aiLoadingOverlay">
+    <div class="ai-loading-content">
+      <div class="ai-loading-spinner"></div>
+      <div class="ai-loading-text">Analyzing Your Food...</div>
+      <div class="ai-loading-subtext">AI is identifying nutrition information</div>
+      <div class="ai-loading-food-icons">
+        <span>🍎</span>
+        <span>🥗</span>
+        <span>🍕</span>
+        <span>🥑</span>
+        <span>🍔</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Scan Result Popup -->
+  <div class="ai-result-overlay" id="aiResultOverlay">
+    <div class="ai-result-popup">
+      <div class="ai-result-header" id="aiResultHeader">
+        <button class="ai-result-close" onclick="closeAIResult()" title="Close">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="ai-result-icon" id="aiResultIcon">🍽️</div>
+        <h2 class="ai-result-food-name" id="aiResultFoodName">Food Name</h2>
+        <span class="ai-result-badge" id="aiResultBadge">
+          <i class="fas fa-check-circle"></i> <span id="aiResultStatus">Healthy</span>
+        </span>
+      </div>
+      <div class="ai-result-body" id="aiResultBody">
+        <!-- Content will be injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Fruits Background -->
+  <div class="floating-fruits" id="floatingFruits"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Food Detail Popup (View Only - Existing) -->
+  <div class="food-popup-overlay" id="foodPopupOverlay">
+    <div class="food-popup">
+      <div class="popup-glow"></div>
+      <div class="popup-header">
+        <button class="popup-minimize" onclick="minimizePopup()" title="Minimize">
+          <i class="fas fa-minus"></i>
+        </button>
+        <button class="popup-close" onclick="closePopup()" title="Close">
+          <i class="fas fa-times"></i>
+        </button>
+        <img class="popup-food-image" id="popupFoodImage" src="" alt="Food Image">
+        <h2 class="popup-food-name" id="popupFoodName">Food Name</h2>
+        <span class="popup-health-badge healthy" id="popupHealthBadge">
+          <i class="fas fa-check-circle"></i> Healthy
+        </span>
+      </div>
+      <div class="popup-body">
+        <div class="popup-section">
+          <h3 class="popup-section-title">
+            <i class="fas fa-fire"></i> Nutrition Facts
+          </h3>
+          <div class="nutrition-grid" id="nutritionGrid"></div>
+        </div>
+        <div class="popup-section">
+          <h3 class="popup-section-title">
+            <i class="fas fa-lightbulb"></i> Health Benefits
+          </h3>
+          <ul class="health-tips" id="healthBenefits"></ul>
+        </div>
+        <div class="popup-section" id="warningsSection">
+          <h3 class="popup-section-title">
+            <i class="fas fa-exclamation-triangle"></i> Warnings
+          </h3>
+          <ul class="health-warnings" id="healthWarnings"></ul>
+        </div>
+        <div class="popup-section">
+          <h3 class="popup-section-title">
+            <i class="fas fa-clipboard-check"></i> Recommendation
+          </h3>
+          <div class="recommendation-box good" id="recommendationBox">
+            <i class="fas fa-thumbs-up"></i>
+            <h4 id="recommendationTitle">Great Choice!</h4>
+            <p id="recommendationText">This food is excellent for your health.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="main-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <i class="fas fa-utensils logo-icon"></i>
+        <h1>S2A-Food Scanner</h1>
+      </div>
+      <div class="header-actions">
+        <a href="profile.html" class="header-btn profile-btn" title="My Profile">
+          <i class="fas fa-user"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="main-content">
+
+    <!-- SECTION 1: FOOD CAROUSEL -->
+    <section class="carousel-section fade-in">
+      <div class="section-header">
+        <h2><i class="fas fa-fire"></i> Popular Food Analysis</h2>
+      </div>
+      <div class="carousel-container">
+        <div class="carousel-line carousel-line-1" id="carouselLine1"></div>
+        <div class="carousel-line carousel-line-2" id="carouselLine2"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: IMAGE UPLOAD (AI Scanner) -->
+    <section class="upload-section fade-in">
+      <div class="upload-box">
+        <h3><i class="fas fa-camera"></i> AI Food Scanner</h3>
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">
+            <i class="fas fa-cloud-upload-alt"></i>
+          </div>
+          <p class="upload-text">Upload or Click Food Image</p>
+          <div class="upload-buttons">
+            <button class="btn-primary" id="browseBtn">
+              <i class="fas fa-folder-open"></i> Browse Files
+            </button>
+            <button class="btn-secondary" id="cameraBtn">
+              <i class="fas fa-camera"></i> Open Camera
+            </button>
+          </div>
+          <p class="upload-hint">Supports: JPG, PNG, JPEG, WEBP (Max 5MB)</p>
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg,image/webp" hidden>
+          <input type="file" id="cameraInput" accept="image/jpeg,image/png,image/jpg,image/webp" capture="camera" hidden>
+          
+          <!-- Image Preview -->
+          <div class="upload-preview-container" id="uploadPreviewContainer">
+            <img class="upload-preview-image" id="uploadPreviewImage" src="" alt="Preview">
+            <button class="upload-preview-remove" onclick="removePreviewImage()" title="Remove">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          
+          <!-- Scan Button -->
+          <button class="scan-food-btn" id="scanFoodBtn" onclick="scanFoodWithAI()">
+            <i class="fas fa-search"></i> Analyze with AI
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: USER SELECTION & FOOD PLAN -->
+    <section class="selection-section fade-in">
+      <div class="section-grid">
+        
+        <!-- User Selection -->
+        <div class="user-selection-box">
+          <h3><i class="fas fa-user-tag"></i> Select Your Profile</h3>
+          <div class="user-types" id="userTypesContainer">
+            
+            <!-- GYM Card -->
+            <div class="user-type-card" data-type="gym">
+              <div class="card-glow"></div>
+              <button class="change-type-btn" onclick="resetUserType(event)" title="Change Profile">
+                <i class="fas fa-sync"></i>
+              </button>
+              <div class="card-icon gym">
+                <i class="fas fa-dumbbell"></i>
+              </div>
+              <h4>GYM</h4>
+              <p>Person</p>
+              <div class="card-details">
+                <h5 class="card-details-title">
+                  <i class="fas fa-star"></i> Important Tips for You
+                </h5>
+                <div class="tips-grid">
+                  <div class="tip-item">
+                    <i class="fas fa-drumstick-bite"></i>
+                    <span>High Protein intake (1.6-2.2g per kg body weight)</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Eat protein within 30 mins after workout</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-tint"></i>
+                    <span>Drink 3-4 liters water daily</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-bed"></i>
+                    <span>Get 7-8 hours sleep for muscle recovery</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-seedling"></i>
+                    <span>Include complex carbs for energy</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-ban"></i>
+                    <span>Avoid processed foods & sugar</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- OLD AGE Card -->
+            <div class="user-type-card" data-type="old">
+              <div class="card-glow"></div>
+              <button class="change-type-btn" onclick="resetUserType(event)" title="Change Profile">
+                <i class="fas fa-sync"></i>
+              </button>
+              <div class="card-icon old">
+                <i class="fas fa-user-clock"></i>
+              </div>
+              <h4>OLD AGE</h4>
+              <p>Person</p>
+              <div class="card-details">
+                <h5 class="card-details-title">
+                  <i class="fas fa-star"></i> Important Tips for You
+                </h5>
+                <div class="tips-grid">
+                  <div class="tip-item">
+                    <i class="fas fa-bone"></i>
+                    <span>Calcium rich foods for bone health</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-heart"></i>
+                    <span>Low sodium diet for heart health</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-fish"></i>
+                    <span>Omega-3 fatty acids (fish, walnuts)</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-leaf"></i>
+                    <span>Easy to digest fiber foods</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-sun"></i>
+                    <span>Vitamin D through sunlight & food</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-glass-water"></i>
+                    <span>Stay hydrated throughout day</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- REGULAR Card -->
+            <div class="user-type-card" data-type="regular">
+              <div class="card-glow"></div>
+              <button class="change-type-btn" onclick="resetUserType(event)" title="Change Profile">
+                <i class="fas fa-sync"></i>
+              </button>
+              <div class="card-icon regular">
+                <i class="fas fa-user"></i>
+              </div>
+              <h4>REGULAR</h4>
+              <p>Person</p>
+              <div class="card-details">
+                <h5 class="card-details-title">
+                  <i class="fas fa-star"></i> Important Tips for You
+                </h5>
+                <div class="tips-grid">
+                  <div class="tip-item">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Balanced diet with all nutrients</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-utensils"></i>
+                    <span>Eat 3 meals + 2 healthy snacks</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-carrot"></i>
+                    <span>Include 5 servings of fruits & veggies</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-running"></i>
+                    <span>30 minutes daily exercise</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-cookie-bite"></i>
+                    <span>Limit junk food to once a week</span>
+                  </div>
+                  <div class="tip-item">
+                    <i class="fas fa-moon"></i>
+                    <span>Don't eat heavy meals after 8 PM</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          
+          <!-- Profile Info Section -->
+          <div class="profile-info-section" id="profileInfoSection">
+            <div class="profile-info-content" id="profileInfoContent">
+              <div class="profile-info-icon">
+                <i class="fas fa-info-circle"></i>
+              </div>
+              <p class="profile-info-text" id="profileInfoText">
+                Select a profile to get a personalized nutrition strategy tailored to your lifestyle and goals.
+              </p>
+              <ul class="profile-info-list" id="profileInfoList" style="display: none;"></ul>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Food Plan - WITH INLINE EXPANSION -->
+        <div class="food-list-box">
+          <h3><i class="fas fa-clipboard-list"></i> Today's Food Plan</h3>
+          
+          <!-- Calorie Summary Cards -->
+          <div class="calorie-summary">
+            <div class="calorie-card">
+              <i class="fas fa-fire"></i>
+              <h4 id="dailyCalories">0</h4>
+              <p>Today's Cal</p>
+            </div>
+            <div class="calorie-card">
+              <i class="fas fa-drumstick-bite"></i>
+              <h4 id="dailyProtein">0g</h4>
+              <p>Protein</p>
+            </div>
+            <div class="calorie-card">
+              <i class="fas fa-bread-slice"></i>
+              <h4 id="dailyCarbs">0g</h4>
+              <p>Carbs</p>
+            </div>
+          </div>
+          
+          <div class="progress-bar-container">
+            <span style="font-weight: 600; color: var(--text-dark); font-size: 0.85rem;">Daily Goal</span>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-text" id="progressText">0%</span>
+          </div>
+          
+          <!-- Meal List -->
+          <div class="meal-list" id="mealList">
+            <p class="no-meals-msg" id="noMealsMsg">No meals added yet!</p>
+          </div>
+          
+          <button class="add-meal-btn" id="addMealBtn" onclick="toggleFoodSelection()">
+            <i class="fas fa-plus-circle" id="addMealIcon"></i> 
+            <span id="addMealText">Add New Meal</span>
+          </button>
+          
+          <!-- INLINE FOOD SELECTION -->
+          <div class="inline-food-selection" id="inlineFoodSelection">
+            
+            <!-- Search Bar -->
+            <div class="inline-search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="inlineSearchInput" placeholder="Search food..." oninput="filterFoodList()">
+            </div>
+            
+            <!-- Category Filters -->
+            <div class="inline-filter-tabs" id="inlineFilterTabs">
+              <button class="inline-filter-btn active" data-category="all" onclick="setFoodFilter('all')">All</button>
+              <button class="inline-filter-btn" data-category="breakfast" onclick="setFoodFilter('breakfast')">🌅 Breakfast</button>
+              <button class="inline-filter-btn" data-category="lunch" onclick="setFoodFilter('lunch')">☀️ Lunch</button>
+              <button class="inline-filter-btn" data-category="dinner" onclick="setFoodFilter('dinner')">🌙 Dinner</button>
+              <button class="inline-filter-btn" data-category="snacks" onclick="setFoodFilter('snacks')">🍿 Snacks</button>
+              <button class="inline-filter-btn" data-category="fruits" onclick="setFoodFilter('fruits')">🍎 Fruits</button>
+              <button class="inline-filter-btn" data-category="beverages" onclick="setFoodFilter('beverages')">🥤 Drinks</button>
+              <button class="inline-filter-btn" data-category="gymFoods" onclick="setFoodFilter('gymFoods')">💪 Gym</button>
+              <button class="inline-filter-btn" data-category="fastFood" onclick="setFoodFilter('fastFood')">🍔 Fast Food</button>
+            </div>
+            
+            <!-- Food Items List -->
+            <div class="inline-food-list" id="inlineFoodList">
+              <!-- Food items will be rendered here -->
+            </div>
+            
+          </div>
+          
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- SECTION 4: DASHBOARD -->
+    <section class="dashboard-section fade-in">
+      <div class="dashboard-box">
+        <h3><i class="fas fa-chart-line"></i> Your Nutrition Dashboard</h3>
+        <div class="view-selector">
+          <button class="view-btn active" data-view="daily">Daily</button>
+          <button class="view-btn" data-view="weekly">Weekly</button>
+          <button class="view-btn" data-view="monthly">Monthly</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <i class="fas fa-fire"></i>
+            <h4 id="totalCaloriesDash">0</h4>
+            <p>Calories Today</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-drumstick-bite"></i>
+            <h4 id="totalProtein">0g</h4>
+            <p>Protein Today</p>
+          </div>
+          <div class="stat-card">
+            <i class="fas fa-list-check"></i>
+            <h4 id="totalItems">0</h4>
+            <p>Items Tracked</p>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="weeklyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: HEALTH CATEGORIES -->
+    <section class="categories-section fade-in">
+      <h2 class="section-title"><i class="fas fa-heart-pulse"></i> Health Food Categories</h2>
+      
+      <div class="category-line">
+        <h3><i class="fas fa-bowl-food"></i> Foods</h3>
+        <div class="category-scroll-wrapper">
+          <div class="category-scroll" id="foodsCategory"></div>
+        </div>
+      </div>
+      
+      <div class="category-line">
+        <h3><i class="fas fa-apple-whole"></i> Fruits</h3>
+        <div class="category-scroll-wrapper">
+          <div class="category-scroll reverse" id="fruitsCategory"></div>
+        </div>
+      </div>
+      
+      <div class="category-line">
+        <h3><i class="fas fa-leaf"></i> Hygiene Foods</h3>
+        <div class="category-scroll-wrapper">
+          <div class="category-scroll" id="hygieneCategory"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ ENHANCED FOOTER ============ -->
+  <footer class="main-footer">
+    <div class="footer-content">
+      
+      <!-- Brand Section -->
+      <div class="footer-section footer-brand">
+        <div class="brand-logo">
+          <i class="fas fa-utensils"></i>
+          <span>S2A-Food Scanner</span>
+        </div>
+        <p class="brand-description">AI-powered food companion for healthier living. Scan, track, and improve your nutrition journey with smart insights.</p>
+        <div class="social-links">
+          <a href="#" class="social-link facebook" title="Facebook">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="#" class="social-link twitter" title="Twitter">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="#" class="social-link instagram" title="Instagram">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="#" class="social-link youtube" title="YouTube">
+            <i class="fab fa-youtube"></i>
+          </a>
+        </div>
+      </div>
+      
+      <!-- Quick Links -->
+      <div class="footer-section">
+        <h4><i class="fas fa-link"></i> Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>Home</span></a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>About Us</span></a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>Features</span></a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>How It Works</span></a></li>
+        </ul>
+      </div>
+      
+      <!-- Support -->
+      <div class="footer-section">
+        <h4><i class="fas fa-headset"></i> Support</h4>
+        <ul class="footer-links">
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>Help Center</span></a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>Contact Us</span></a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>Privacy Policy</span></a></li>
+          <li><a href="#"><i class="fas fa-chevron-right"></i><span>Terms of Service</span></a></li>
+        </ul>
+      </div>
+      
+      <!-- Contact -->
+      <div class="footer-section">
+        <h4><i class="fas fa-envelope"></i> Contact</h4>
+        <ul class="footer-links contact-links">
+          <li>
+            <a href="mailto:info@s2afood.com">
+              <i class="fas fa-envelope"></i>
+              <span>info@s2afood.com</span>
+            </a>
+          </li>
+          <li>
+            <a href="tel:+911234567890">
+              <i class="fas fa-phone"></i>
+              <span>+91 12345 67890</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>Mumbai, India</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      
+    </div>
+    
+    <!-- Footer Bottom -->
+    <div class="footer-bottom">
+      <p>&copy; 2024 S2A-Food Scanner. All rights reserved.</p>
+      <div class="designer-credit">
+        <a href="#">✨ Designed by S2 ✨</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ JAVASCRIPT FILES ============ -->
+  <script src="foodData.js"></script>
+  <script src="foodList.js"></script>
+  
+  <script>
+    // ============================================
+    // S2A FOOD SCANNER - MAIN APP SCRIPT
+    // WITH AI SCANNER INTEGRATION
+    // ============================================
+
+    // ============ GLOBAL VARIABLES ============
+    let currentFoodData = null;
+    let meals = JSON.parse(localStorage.getItem('meals')) || [];
+    let scanHistory = JSON.parse(localStorage.getItem('scanHistory')) || [];
+    let isFoodSelectionOpen = false;
+    
+    // AI Scanner Variables
+    let selectedImageFile = null;
+    let selectedImageBase64 = null;
+    let isScanning = false; // Prevent duplicate API calls
+
+    // ============ CHECK API KEY ON LOAD ============
+    function checkApiKey() {
+      const apiKey = localStorage.getItem('gemini_api_key');
+      if (!apiKey) {
+        showToast('Please add Gemini API Key in profile page', 'warning');
+        setTimeout(() => {
+          if (confirm('Gemini API Key is required for AI Food Scanning. Go to Profile page to add it?')) {
+            window.location.href = 'profile.html';
+          }
+        }, 500);
+        return false;
+      }
+      return true;
+    }
+
+    // ============ INITIALIZE APP ============
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 S2A Food Scanner Initializing...');
+      
+      // Check API key (show warning but don't block)
+      checkApiKey();
+      
+      if (typeof window.foodDatabase === 'undefined') {
+        console.warn('⚠️ foodData.js not loaded - using fallback');
+      } else {
+        console.log('✅ Food Database Connected!');
+        loadCarouselData();
+        loadCategoryData();
+      }
+      
+      // Initialize all sections
+      initFloatingFruits();
+      initUploadHandlers();
+      initUserTypeSelection();
+      initFadeInAnimation();
+      initViewSelector();
+      initWeeklyChart();
+      initTodayFoodPlan();
+      initProfileInfo();
+      
+      console.log('✅ App Initialized Successfully!');
+    });
+
+    // ============ ENHANCED FLOATING FRUITS ============
+    const fruitsAndVeggies = [
+      '🍎', '🍊', '🍋', '🍇', '🍓', '🍑', '🍒', '🥝', '🍌', '🍍', 
+      '🥭', '🍐', '🫐', '🍉', '🍈', '🥑', '🍏', '🍅', '🥕', '🌽', 
+      '🥦', '🍆', '🥒', '🌶️', '🫑', '🥬', '🧄', '🧅', '🥔', '🍠',
+      '🥐', '🥗', '🥙', '🥚', '🧀', '🥜', '🫘', '🥣', '🍯', '🥛'
+    ];
+    
+    function initFloatingFruits() {
+      const container = document.getElementById('floatingFruits');
+      if (!container) return;
+      
+      // Create initial batch
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => createFloatingEmoji(), i * 150);
+      }
+      
+      // Continuous creation
+      setInterval(createFloatingEmoji, 2000);
+    }
+    
+    function createFloatingEmoji() {
+      const container = document.getElementById('floatingFruits');
+      if (!container) return;
+      
+      const emoji = document.createElement('div');
+      emoji.className = 'floating-emoji';
+      emoji.textContent = fruitsAndVeggies[Math.floor(Math.random() * fruitsAndVeggies.length)];
+      
+      // Random properties
+      const size = 1 + Math.random() * 1.5;
+      const startX = Math.random() * 100;
+      const duration = 20 + Math.random() * 30;
+      const delay = Math.random() * 5;
+      const opacity = 0.05 + Math.random() * 0.07;
+      
+      emoji.style.cssText = `
+        left: ${startX}%;
+        font-size: ${size}rem;
+        opacity: ${opacity};
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+      `;
+      
+      container.appendChild(emoji);
+      
+      // Remove after animation
+      setTimeout(() => {
+        if (emoji.parentElement) emoji.remove();
+      }, (duration + delay) * 1000);
+    }
+
+    // ============ PROFILE INFO SECTION ============
+    const profileInfoData = {
+      default: {
+        text: "Select a profile to get a personalized nutrition strategy tailored to your lifestyle and goals.",
+        list: []
+      },
+      gym: {
+        text: "",
+        list: [
+          { icon: "fa-fire-flame-curved", text: "Higher calorie goal" },
+          { icon: "fa-drumstick-bite", text: "Protein focused meals" },
+          { icon: "fa-bed", text: "Muscle recovery priority" },
+          { icon: "fa-bolt", text: "Performance optimized plan" }
+        ]
+      },
+      old: {
+        text: "",
+        list: [
+          { icon: "fa-scale-balanced", text: "Balanced low-calorie meals" },
+          { icon: "fa-leaf", text: "Fiber-rich foods" },
+          { icon: "fa-heart-pulse", text: "Easy digestion priority" },
+          { icon: "fa-heart", text: "Heart-friendly nutrition" }
+        ]
+      },
+      regular: {
+        text: "",
+        list: [
+          { icon: "fa-chart-pie", text: "Balanced daily intake" },
+          { icon: "fa-bullseye", text: "Moderate calorie target" },
+          { icon: "fa-seedling", text: "Healthy lifestyle support" },
+          { icon: "fa-spa", text: "General wellness focus" }
+        ]
+      }
+    };
+    
+    function initProfileInfo() {
+      updateProfileInfo('default');
+    }
+    
+    function updateProfileInfo(type) {
+      const infoText = document.getElementById('profileInfoText');
+      const infoList = document.getElementById('profileInfoList');
+      const data = profileInfoData[type] || profileInfoData.default;
+      
+      const infoSection = document.getElementById('profileInfoSection');
+      infoSection.classList.add('updating');
+      
+      setTimeout(() => {
+        if (data.list.length > 0) {
+          infoText.style.display = 'none';
+          infoList.style.display = 'grid';
+          infoList.innerHTML = data.list.map(item => `
+            <li>
+              <i class="fas ${item.icon}"></i>
+              <span>${item.text}</span>
+            </li>
+          `).join('');
+        } else {
+          infoText.style.display = 'block';
+          infoText.textContent = data.text;
+          infoList.style.display = 'none';
+        }
+        
+        infoSection.classList.remove('updating');
+        infoSection.classList.add('updated');
+        setTimeout(() => infoSection.classList.remove('updated'), 300);
+      }, 150);
+    }
+
+    // ============ LOAD CAROUSEL DATA ============
+    function loadCarouselData() {
+      const line1 = document.getElementById('carouselLine1');
+      const line2 = document.getElementById('carouselLine2');
+      
+      if (!line1 || !line2 || !window.foodDatabase) return;
+      
+      line1.innerHTML = '';
+      line2.innerHTML = '';
+      
+      window.foodDatabase.carousel1.forEach(food => {
+        line1.innerHTML += createFoodCardHTML(food);
+      });
+      window.foodDatabase.carousel1.forEach(food => {
+        line1.innerHTML += createFoodCardHTML(food);
+      });
+      
+      window.foodDatabase.carousel2.forEach(food => {
+        line2.innerHTML += createFoodCardHTML(food);
+      });
+      window.foodDatabase.carousel2.forEach(food => {
+        line2.innerHTML += createFoodCardHTML(food);
+      });
+    }
+
+    // ============ LOAD CATEGORY DATA ============
+    function loadCategoryData() {
+      const foodsContainer = document.getElementById('foodsCategory');
+      const fruitsContainer = document.getElementById('fruitsCategory');
+      const hygieneContainer = document.getElementById('hygieneCategory');
+      
+      if (!foodsContainer || !fruitsContainer || !hygieneContainer || !window.foodDatabase) return;
+      
+      foodsContainer.innerHTML = '';
+      fruitsContainer.innerHTML = '';
+      hygieneContainer.innerHTML = '';
+      
+      [...window.foodDatabase.foods, ...window.foodDatabase.foods].forEach(food => {
+        foodsContainer.innerHTML += createCategoryCardHTML(food);
+      });
+      
+      [...window.foodDatabase.fruits, ...window.foodDatabase.fruits].forEach(food => {
+        fruitsContainer.innerHTML += createCategoryCardHTML(food);
+      });
+      
+      [...window.foodDatabase.hygiene, ...window.foodDatabase.hygiene].forEach(food => {
+        hygieneContainer.innerHTML += createCategoryCardHTML(food);
+      });
+    }
+
+    // ============ CREATE FOOD CARD HTML ============
+    function createFoodCardHTML(food) {
+      const badgeClass = food.badge === 'healthy' ? 'badge-healthy' : 
+                         food.badge === 'moderate' ? 'badge-moderate' : 'badge-unhealthy';
+      const badgeText = food.badge === 'healthy' ? '✓ Healthy' : 
+                        food.badge === 'moderate' ? '⚠ Moderate' : '✗ Unhealthy';
+      
+      return `
+        <div class="food-card" onclick='openFoodPopup(${JSON.stringify(food).replace(/'/g, "&apos;")})'>
+          <img src="${food.image}" alt="${food.name}" class="food-card-image" loading="lazy">
+          <h4 class="food-card-name">${food.name}</h4>
+          <span class="food-card-badge ${badgeClass}">${badgeText}</span>
+          <div class="food-card-rating">
+            <span class="stars">${'★'.repeat(Math.floor(food.rating))}${'☆'.repeat(5 - Math.floor(food.rating))}</span>
+            <span>${food.rating}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============ CREATE CATEGORY CARD HTML ============
+    function createCategoryCardHTML(food) {
+      const badgeClass = food.badge === 'healthy' ? 'badge-healthy' : 
+                         food.badge === 'moderate' ? 'badge-moderate' : 'badge-unhealthy';
+      const badgeText = food.badge === 'healthy' ? 'Healthy' : 
+                        food.badge === 'moderate' ? 'Moderate' : 'Limit';
+      
+      return `
+        <div class="category-card" onclick='openFoodPopup(${JSON.stringify(food).replace(/'/g, "&apos;")})'>
+          <img src="${food.image}" alt="${food.name}" class="category-card-image" loading="lazy">
+          <h5 class="category-card-name">${food.name}</h5>
+          <div class="category-card-rating">${'★'.repeat(Math.floor(food.rating))}</div>
+          <span class="category-card-badge ${badgeClass}">${badgeText}</span>
+        </div>
+      `;
+    }
+
+    // ============ OPEN FOOD POPUP (Existing - For Carousel/Category items) ============
+    function openFoodPopup(foodData) {
+      currentFoodData = foodData;
+      
+      document.getElementById('popupFoodImage').src = foodData.image;
+      document.getElementById('popupFoodName').textContent = foodData.name;
+      
+      const badge = document.getElementById('popupHealthBadge');
+      badge.className = 'popup-health-badge';
+      
+      if (foodData.badge === 'healthy') {
+        badge.classList.add('healthy');
+        badge.innerHTML = '<i class="fas fa-check-circle"></i> Healthy';
+      } else if (foodData.badge === 'moderate') {
+        badge.classList.add('moderate');
+        badge.innerHTML = '<i class="fas fa-exclamation-circle"></i> Moderate';
+      } else {
+        badge.classList.add('unhealthy');
+        badge.innerHTML = '<i class="fas fa-times-circle"></i> Unhealthy';
+      }
+      
+      const nutritionGrid = document.getElementById('nutritionGrid');
+      nutritionGrid.innerHTML = `
+        <div class="nutrition-item">
+          <i class="fas fa-fire"></i>
+          <h4>${foodData.calories}</h4>
+          <p>Calories</p>
+        </div>
+        <div class="nutrition-item">
+          <i class="fas fa-drumstick-bite"></i>
+          <h4>${foodData.protein}g</h4>
+          <p>Protein</p>
+        </div>
+        <div class="nutrition-item">
+          <i class="fas fa-bread-slice"></i>
+          <h4>${foodData.carbs}g</h4>
+          <p>Carbs</p>
+        </div>
+        <div class="nutrition-item">
+          <i class="fas fa-cheese"></i>
+          <h4>${foodData.fat}g</h4>
+          <p>Fat</p>
+        </div>
+      `;
+      
+      const benefitsList = document.getElementById('healthBenefits');
+      benefitsList.innerHTML = '';
+      if (foodData.benefits && foodData.benefits.length > 0) {
+        foodData.benefits.forEach(benefit => {
+          benefitsList.innerHTML += `<li><i class="fas fa-check-circle"></i><span>${benefit}</span></li>`;
+        });
+      }
+      
+      const warningsList = document.getElementById('healthWarnings');
+      const warningsSection = document.getElementById('warningsSection');
+      
+      if (foodData.warnings && foodData.warnings.length > 0) {
+        warningsSection.style.display = 'block';
+        warningsList.innerHTML = '';
+        foodData.warnings.forEach(warning => {
+          warningsList.innerHTML += `<li><i class="fas fa-exclamation-triangle"></i><span>${warning}</span></li>`;
+        });
+      } else {
+        warningsSection.style.display = 'none';
+      }
+      
+      const recBox = document.getElementById('recommendationBox');
+      recBox.className = 'recommendation-box';
+      
+      if (foodData.badge === 'healthy') {
+        recBox.classList.add('good');
+        recBox.innerHTML = `<i class="fas fa-thumbs-up"></i><h4>Great Choice!</h4><p>${foodData.description || 'This food is excellent for your health.'}</p>`;
+      } else if (foodData.badge === 'moderate') {
+        recBox.classList.add('caution');
+        recBox.innerHTML = `<i class="fas fa-hand-paper"></i><h4>Eat in Moderation</h4><p>${foodData.description || 'Okay occasionally but control portions.'}</p>`;
+      } else {
+        recBox.classList.add('avoid');
+        recBox.innerHTML = `<i class="fas fa-thumbs-down"></i><h4>Limit Consumption</h4><p>${foodData.description || 'Should be limited for better health.'}</p>`;
+      }
+      
+      document.getElementById('foodPopupOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      
+      addToScanHistory(foodData);
+    }
+
+    function closePopup() {
+      document.getElementById('foodPopupOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function minimizePopup() {
+      closePopup();
+      showToast('Food details saved!', 'success');
+    }
+
+    document.getElementById('foodPopupOverlay')?.addEventListener('click', function(e) {
+      if (e.target === this) closePopup();
+    });
+
+    // ============ SCAN HISTORY ============
+    function addToScanHistory(foodData) {
+      const scan = {
+        ...foodData,
+        date: new Date().toISOString(),
+        timestamp: Date.now()
+      };
+      
+      scanHistory.unshift(scan);
+      if (scanHistory.length > 50) scanHistory = scanHistory.slice(0, 50);
+      
+      localStorage.setItem('scanHistory', JSON.stringify(scanHistory));
+      
+      // Try to save to Firebase if available
+      saveToFirebase(scan);
+    }
+    
+    // ============ FIREBASE INTEGRATION (Optional - Safe) ============
+    function saveToFirebase(scanData) {
+      try {
+        // Check if Firebase is initialized
+        if (typeof firebase !== 'undefined' && firebase.firestore) {
+          const db = firebase.firestore();
+          db.collection('scanHistory').add({
+            food_name: scanData.food_name || scanData.name,
+            health_status: scanData.health_status || scanData.badge,
+            rating: scanData.rating || 0,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+          }).then(() => {
+            console.log('✅ Scan saved to Firebase');
+          }).catch(err => {
+            console.warn('Firebase save failed:', err);
+          });
+        }
+      } catch (e) {
+        // Firebase not initialized - skip silently
+        console.log('Firebase not available - skipping cloud save');
+      }
+    }
+
+    // ============ UPLOAD HANDLERS (ENHANCED FOR AI SCANNER) ============
+    function initUploadHandlers() {
+      const browseBtn = document.getElementById('browseBtn');
+      const cameraBtn = document.getElementById('cameraBtn');
+      const fileInput = document.getElementById('fileInput');
+      const cameraInput = document.getElementById('cameraInput');
+      const uploadArea = document.getElementById('uploadArea');
+      
+      browseBtn?.addEventListener('click', () => fileInput.click());
+      cameraBtn?.addEventListener('click', () => cameraInput.click());
+      
+      fileInput?.addEventListener('change', handleImageSelection);
+      cameraInput?.addEventListener('change', handleImageSelection);
+      
+      uploadArea?.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = 'white';
+        uploadArea.style.background = 'rgba(255,255,255,0.2)';
+      });
+      
+      uploadArea?.addEventListener('dragleave', () => {
+        uploadArea.style.borderColor = 'rgba(255,255,255,0.6)';
+        uploadArea.style.background = 'rgba(255,255,255,0.1)';
+      });
+      
+      uploadArea?.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = 'rgba(255,255,255,0.6)';
+        uploadArea.style.background = 'rgba(255,255,255,0.1)';
+        if (e.dataTransfer.files.length > 0) {
+          handleImageSelection({ target: { files: e.dataTransfer.files } });
+        }
+      });
+    }
+
+    // ============ AI SCANNER: IMAGE SELECTION & VALIDATION ============
+    function handleImageSelection(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      // Reset previous selection
+      selectedImageFile = null;
+      selectedImageBase64 = null;
+      
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        showToast('Invalid file type. Please upload JPG, PNG, or WEBP image.', 'error');
+        event.target.value = '';
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file.size > maxSize) {
+        showToast('File too large. Maximum size is 5MB.', 'error');
+        event.target.value = '';
+        return;
+      }
+      
+      // Store file reference
+      selectedImageFile = file;
+      
+      // Convert to base64
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedImageBase64 = e.target.result;
+        
+        // Show preview
+        showImagePreview(selectedImageBase64);
+        
+        showToast('Image ready! Click "Analyze with AI" to scan.', 'success');
+      };
+      
+      reader.onerror = function() {
+        showToast('Error reading file. Please try again.', 'error');
+        selectedImageFile = null;
+        selectedImageBase64 = null;
+      };
+      
+      reader.readAsDataURL(file);
+      
+      // Reset file input for re-selection
+      event.target.value = '';
+    }
+    
+    // ============ SHOW IMAGE PREVIEW ============
+    function showImagePreview(base64Data) {
+      const previewContainer = document.getElementById('uploadPreviewContainer');
+      const previewImage = document.getElementById('uploadPreviewImage');
+      const scanBtn = document.getElementById('scanFoodBtn');
+      
+      previewImage.src = base64Data;
+      previewContainer.classList.add('active');
+      scanBtn.classList.add('active');
+    }
+    
+    // ============ REMOVE PREVIEW IMAGE ============
+    function removePreviewImage() {
+      const previewContainer = document.getElementById('uploadPreviewContainer');
+      const previewImage = document.getElementById('uploadPreviewImage');
+      const scanBtn = document.getElementById('scanFoodBtn');
+      
+      previewImage.src = '';
+      previewContainer.classList.remove('active');
+      scanBtn.classList.remove('active');
+      
+      selectedImageFile = null;
+      selectedImageBase64 = null;
+      
+      showToast('Image removed', 'info');
+    }
+
+    // ============ AI SCANNER: MAIN SCAN FUNCTION ============
+    async function scanFoodWithAI() {
+      // Prevent duplicate calls
+      if (isScanning) {
+        showToast('Scan already in progress...', 'warning');
+        return;
+      }
+      
+      // Check if image is selected
+      if (!selectedImageBase64) {
+        showToast('Please select an image first', 'error');
+        return;
+      }
+      
+      // Check API key
+      const apiKey = localStorage.getItem('gemini_api_key');
+      if (!apiKey) {
+        showToast('Please add Gemini API Key in profile page', 'error');
+        setTimeout(() => {
+          window.location.href = 'profile.html';
+        }, 1500);
+        return;
+      }
+      
+      // Set scanning state
+      isScanning = true;
+      showLoading(true);
+      
+      try {
+        // Extract base64 data without prefix
+        const base64Data = selectedImageBase64.split(',')[1];
+        
+        // Prepare the prompt
+        const prompt = `Analyze this food image and return ONLY valid JSON with no additional text, explanation, or markdown.
+
+If the image contains food, return:
+{
+  "food_name": "Name of the food item",
+  "health_status": "Healthy" or "Moderate" or "Unhealthy",
+  "calories": numeric_value,
+  "protein": "Xg",
+  "carbs": "Xg",
+  "fat": "Xg",
+  "health_benefits": ["benefit1", "benefit2", "benefit3"],
+  "recommendation": "Brief recommendation about this food",
+  "rating": number_between_1_and_5
+}
+
+If the image does NOT contain any food item, return:
+{
+  "food_name": "Unknown",
+  "health_status": "No Food Found"
+}
+
+Return ONLY the JSON object. No markdown, no code blocks, no explanation.`;
+
+        // Call Gemini API
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                {
+                  inline_data: {
+                    mime_type: selectedImageFile?.type || 'image/jpeg',
+                    data: base64Data
+                  }
+                }
+              ]
+            }],
+            generationConfig: {
+              temperature: 0.1,
+              topK: 32,
+              topP: 1,
+              maxOutputTokens: 1024
+            }
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          
+          // Handle specific error codes
+          if (response.status === 400) {
+            throw new Error('Invalid request. Please try a different image.');
+          } else if (response.status === 401 || response.status === 403) {
+            throw new Error('Invalid API key. Please check your API key in profile.');
+          } else if (response.status === 429) {
+            throw new Error('API quota exceeded. Please try again later.');
+          } else if (response.status === 500) {
+            throw new Error('Server error. Please try again.');
+          } else {
+            throw new Error(`API Error: ${errorData.error?.message || 'Unknown error'}`);
+          }
+        }
+        
+        const data = await response.json();
+        
+        // Extract text from response
+        const responseText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (!responseText) {
+          throw new Error('Empty response from AI. Please try again.');
+        }
+        
+        // Parse JSON from response
+        let foodData;
+        try {
+          // Clean the response - remove markdown code blocks if present
+          let cleanedText = responseText.trim();
+          cleanedText = cleanedText.replace(/```json\s*/gi, '');
+          cleanedText = cleanedText.replace(/```\s*/gi, '');
+          cleanedText = cleanedText.trim();
+          
+          foodData = JSON.parse(cleanedText);
+        } catch (parseError) {
+          console.error('JSON Parse Error:', parseError);
+          console.error('Raw response:', responseText);
+          throw new Error('AI response error. Try again.');
+        }
+        
+        // Hide loading
+        showLoading(false);
+        isScanning = false;
+        
+        // Display result
+        displayAIResult(foodData);
+        
+        // Save to history
+        addToScanHistory({
+          name: foodData.food_name,
+          food_name: foodData.food_name,
+          health_status: foodData.health_status,
+          badge: foodData.health_status.toLowerCase() === 'healthy' ? 'healthy' : 
+                 foodData.health_status.toLowerCase() === 'moderate' ? 'moderate' : 
+                 foodData.health_status.toLowerCase() === 'no food found' ? 'unknown' : 'unhealthy',
+          calories: foodData.calories || 0,
+          protein: parseInt(foodData.protein) || 0,
+          carbs: parseInt(foodData.carbs) || 0,
+          fat: parseInt(foodData.fat) || 0,
+          rating: foodData.rating || 0,
+          benefits: foodData.health_benefits || [],
+          recommendation: foodData.recommendation || '',
+          scannedAt: new Date().toISOString()
+        });
+        
+        // Clear preview
+        removePreviewImage();
+        
+      } catch (error) {
+        console.error('Scan Error:', error);
+        showLoading(false);
+        isScanning = false;
+        
+        // Show error in result popup
+        displayAIError(error.message);
+      }
+    }
+    
+    // ============ SHOW/HIDE LOADING OVERLAY ============
+    function showLoading(show) {
+      const overlay = document.getElementById('aiLoadingOverlay');
+      const scanBtn = document.getElementById('scanFoodBtn');
+      
+      if (show) {
+        overlay.classList.add('active');
+        scanBtn.disabled = true;
+        document.body.style.overflow = 'hidden';
+      } else {
+        overlay.classList.remove('active');
+        scanBtn.disabled = false;
+        document.body.style.overflow = '';
+      }
+    }
+    
+    // ============ DISPLAY AI SCAN RESULT ============
+    function displayAIResult(data) {
+      const overlay = document.getElementById('aiResultOverlay');
+      const header = document.getElementById('aiResultHeader');
+      const icon = document.getElementById('aiResultIcon');
+      const foodName = document.getElementById('aiResultFoodName');
+      const badge = document.getElementById('aiResultBadge');
+      const statusText = document.getElementById('aiResultStatus');
+      const body = document.getElementById('aiResultBody');
+      
+      // Determine health status class
+      let statusClass = 'healthy';
+      let statusIcon = 'fa-check-circle';
+      let recClass = 'good';
+      let recIcon = 'fa-thumbs-up';
+      
+      const healthStatus = (data.health_status || '').toLowerCase();
+      
+      if (healthStatus === 'no food found' || data.food_name === 'Unknown') {
+        statusClass = 'no-food';
+        statusIcon = 'fa-question-circle';
+        recClass = 'unknown';
+        recIcon = 'fa-question';
+      } else if (healthStatus === 'unhealthy') {
+        statusClass = 'unhealthy';
+        statusIcon = 'fa-times-circle';
+        recClass = 'avoid';
+        recIcon = 'fa-thumbs-down';
+      } else if (healthStatus === 'moderate') {
+        statusClass = 'moderate';
+        statusIcon = 'fa-exclamation-circle';
+        recClass = 'caution';
+        recIcon = 'fa-hand-paper';
+      }
+      
+      // Set header
+      header.className = 'ai-result-header ' + statusClass;
+      
+      // Set icon (food emoji based on status)
+      const foodEmojis = {
+        healthy: '🥗',
+        moderate: '🍕',
+        unhealthy: '🍔',
+        'no-food': '❓'
+      };
+      icon.textContent = foodEmojis[statusClass] || '🍽️';
+      
+      // Set food name
+      foodName.textContent = data.food_name || 'Unknown Food';
+      
+      // Set badge
+      badge.innerHTML = `<i class="fas ${statusIcon}"></i> ${data.health_status || 'Unknown'}`;
+      
+      // Build body content
+      let bodyHTML = '';
+      
+      if (healthStatus === 'no food found' || data.food_name === 'Unknown') {
+        // No food found - special message
+        bodyHTML = `
+          <div class="ai-no-food-message">
+            <i class="fas fa-search"></i>
+            <h3>No Food Item Found</h3>
+            <p>The image doesn't appear to contain any recognizable food item. Please try uploading a clear photo of food.</p>
+          </div>
+          <div class="ai-result-actions">
+            <button class="ai-scan-again-btn" onclick="closeAIResult(); document.getElementById('browseBtn').click();">
+              <i class="fas fa-camera"></i> Scan Another
+            </button>
+            <button class="ai-close-btn" onclick="closeAIResult()">
+              <i class="fas fa-times"></i> Close
+            </button>
+          </div>
+        `;
+      } else {
+        // Food found - show nutrition
+        const rating = Math.round(data.rating || 0);
+        const starsFilled = '★'.repeat(Math.min(rating, 5));
+        const starsEmpty = '☆'.repeat(Math.max(5 - rating, 0));
+        
+        // Nutrition section
+        bodyHTML = `
+          <div class="ai-result-section">
+            <h3 class="ai-result-section-title">
+              <i class="fas fa-fire"></i> Nutrition Facts
+            </h3>
+            <div class="ai-nutrition-grid">
+              <div class="ai-nutrition-item">
+                <i class="fas fa-fire"></i>
+                <h4>${data.calories || 0}</h4>
+                <p>Calories</p>
+              </div>
+              <div class="ai-nutrition-item">
+                <i class="fas fa-drumstick-bite"></i>
+                <h4>${data.protein || '0g'}</h4>
+                <p>Protein</p>
+              </div>
+              <div class="ai-nutrition-item">
+                <i class="fas fa-bread-slice"></i>
+                <h4>${data.carbs || '0g'}</h4>
+                <p>Carbs</p>
+              </div>
+              <div class="ai-nutrition-item">
+                <i class="fas fa-cheese"></i>
+                <h4>${data.fat || '0g'}</h4>
+                <p>Fat</p>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Benefits section (if available)
+        if (data.health_benefits && data.health_benefits.length > 0) {
+          bodyHTML += `
+            <div class="ai-result-section">
+              <h3 class="ai-result-section-title">
+                <i class="fas fa-lightbulb"></i> Health Benefits
+              </h3>
+              <ul class="ai-benefits-list">
+                ${data.health_benefits.map(benefit => `
+                  <li>
+                    <i class="fas fa-check-circle"></i>
+                    <span>${benefit}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+        }
+        
+        // Recommendation section
+        bodyHTML += `
+          <div class="ai-result-section">
+            <h3 class="ai-result-section-title">
+              <i class="fas fa-clipboard-check"></i> Recommendation
+            </h3>
+            <div class="ai-recommendation-box ${recClass}">
+              <i class="fas ${recIcon}"></i>
+              <p>${data.recommendation || 'No specific recommendation available.'}</p>
+            </div>
+            <div class="ai-rating-stars">
+              <span class="star-filled">${starsFilled}</span><span class="star-empty">${starsEmpty}</span>
+            </div>
+          </div>
+        `;
+        
+        // Action buttons
+        bodyHTML += `
+          <div class="ai-result-actions">
+            <button class="ai-scan-again-btn" onclick="closeAIResult(); document.getElementById('browseBtn').click();">
+              <i class="fas fa-camera"></i> Scan Another
+            </button>
+            <button class="ai-close-btn" onclick="closeAIResult()">
+              <i class="fas fa-times"></i> Close
+            </button>
+          </div>
+        `;
+      }
+      
+      body.innerHTML = bodyHTML;
+      
+      // Show overlay
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      
+      // Trigger confetti for healthy foods
+      if (statusClass === 'healthy' && typeof confetti !== 'undefined') {
+        setTimeout(() => {
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0']
+          });
+        }, 300);
+      }
+    }
+    
+    // ============ DISPLAY AI ERROR ============
+    function displayAIError(errorMessage) {
+      const overlay = document.getElementById('aiResultOverlay');
+      const header = document.getElementById('aiResultHeader');
+      const icon = document.getElementById('aiResultIcon');
+      const foodName = document.getElementById('aiResultFoodName');
+      const badge = document.getElementById('aiResultBadge');
+      const body = document.getElementById('aiResultBody');
+      
+      // Set error styling
+      header.className = 'ai-result-header unhealthy';
+      icon.textContent = '⚠️';
+      foodName.textContent = 'Scan Error';
+      badge.innerHTML = '<i class="fas fa-times-circle"></i> Error';
+      
+      // Error body content
+      body.innerHTML = `
+        <div class="ai-error-box">
+          <i class="fas fa-exclamation-triangle"></i>
+          <h4>Something went wrong</h4>
+          <p>${errorMessage}</p>
+          <button class="ai-retry-btn" onclick="closeAIResult(); scanFoodWithAI();">
+            <i class="fas fa-redo"></i> Try Again
+          </button>
+        </div>
+        <div class="ai-result-actions">
+          <button class="ai-scan-again-btn" onclick="closeAIResult(); document.getElementById('browseBtn').click();">
+            <i class="fas fa-camera"></i> Choose Different Image
+          </button>
+          <button class="ai-close-btn" onclick="closeAIResult()">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      `;
+      
+      // Show overlay
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    // ============ CLOSE AI RESULT POPUP ============
+    function closeAIResult() {
+      const overlay = document.getElementById('aiResultOverlay');
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    
+    // Close on overlay click
+    document.getElementById('aiResultOverlay')?.addEventListener('click', function(e) {
+      if (e.target === this) closeAIResult();
+    });
+
+    // ============ USER TYPE SELECTION ============
+    function initUserTypeSelection() {
+      const cards = document.querySelectorAll('.user-type-card');
+      
+      cards.forEach(card => {
+        card.addEventListener('click', function(e) {
+          if (e.target.closest('.change-type-btn')) return;
+          
+          cards.forEach(c => {
+            c.classList.remove('selected');
+            c.classList.remove('hidden');
+          });
+          
+          this.classList.add('selected');
+          
+          cards.forEach(c => {
+            if (c !== this) c.classList.add('hidden');
+          });
+          
+          const userType = this.dataset.type;
+          showToast(`${this.querySelector('h4').textContent} profile selected!`, 'success');
+          
+          // Update profile info
+          updateProfileInfo(userType);
+          
+          // Update nutrition dashboard with new goal
+          setTimeout(() => {
+            updateNutritionDashboard();
+          }, 100);
+        });
+      });
+    }
+
+    function resetUserType(event) {
+      event.stopPropagation();
+      document.querySelectorAll('.user-type-card').forEach(c => {
+        c.classList.remove('selected', 'hidden');
+      });
+      showToast('Profile reset!', 'info');
+      updateProfileInfo('default');
+      updateNutritionDashboard();
+    }
+
+    // ============ VIEW SELECTOR ============
+    function initViewSelector() {
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          showToast(`${this.textContent} view selected`, 'info');
+        });
+      });
+    }
+
+    // ============ WEEKLY CHART ============
+    function initWeeklyChart() {
+      const ctx = document.getElementById('weeklyChart')?.getContext('2d');
+      if (!ctx) return;
+      
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Calories',
+            data: [1800, 2100, 1950, 2200, 1850, 2400, 1900],
+            borderColor: '#FF6B35',
+            backgroundColor: 'rgba(255, 107, 53, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: false, grid: { color: 'rgba(0,0,0,0.05)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // ============ FADE IN ANIMATION ============
+    function initFadeInAnimation() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.1 });
+      
+      document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    }
+
+    // ============ TOAST NOTIFICATION ============
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icons = { success: 'check-circle', error: 'times-circle', warning: 'exclamation-triangle', info: 'info-circle' };
+      toast.innerHTML = `<i class="fas fa-${icons[type]}"></i><span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+
+    // ============================================
+    // TODAY'S FOOD PLAN - INLINE EXPANSION
+    // ============================================
+
+    // ========== STATE MANAGEMENT ==========
+    let todayPlan = JSON.parse(localStorage.getItem('todayPlan')) || [];
+    let consumedMeals = JSON.parse(localStorage.getItem('consumedMeals')) || [];
+    let currentFilter = 'all';
+    let currentSearchQuery = '';
+
+    // Daily calorie goals based on user type
+    const dailyGoals = {
+      gym: 2500,
+      old: 1800,
+      regular: 2000
+    };
+
+    // Get current user type
+    function getCurrentUserType() {
+      const selectedCard = document.querySelector('.user-type-card.selected');
+      return selectedCard ? selectedCard.dataset.type : 'regular';
+    }
+
+    // Get daily goal based on user type
+    function getDailyGoal() {
+      return dailyGoals[getCurrentUserType()];
+    }
+
+    // ========== INLINE TOGGLE FUNCTION ==========
+    function toggleFoodSelection() {
+      const selectionArea = document.getElementById('inlineFoodSelection');
+      const addBtn = document.getElementById('addMealBtn');
+      const addIcon = document.getElementById('addMealIcon');
+      const addText = document.getElementById('addMealText');
+      
+      isFoodSelectionOpen = !isFoodSelectionOpen;
+      
+      if (isFoodSelectionOpen) {
+        selectionArea.classList.add('expanded');
+        addBtn.classList.add('active');
+        addIcon.className = 'fas fa-times-circle';
+        addText.textContent = 'Close Selection';
+        renderFoodItems();
+        document.getElementById('inlineSearchInput').value = '';
+        currentSearchQuery = '';
+      } else {
+        selectionArea.classList.remove('expanded');
+        addBtn.classList.remove('active');
+        addIcon.className = 'fas fa-plus-circle';
+        addText.textContent = 'Add New Meal';
+      }
+    }
+
+    // ========== FILTER & SEARCH FUNCTIONS ==========
+    function setFoodFilter(category) {
+      currentFilter = category;
+      
+      // Update active button
+      document.querySelectorAll('.inline-filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.category === category) {
+          btn.classList.add('active');
+        }
+      });
+      
+      renderFoodItems();
+    }
+
+    function filterFoodList() {
+      currentSearchQuery = document.getElementById('inlineSearchInput').value.toLowerCase();
+      renderFoodItems();
+    }
+
+    // ========== RENDER FOOD ITEMS INLINE ==========
+    function renderFoodItems() {
+      const container = document.getElementById('inlineFoodList');
+      
+      // Check if foodListData exists
+      if (typeof window.foodListData === 'undefined') {
+        container.innerHTML = `
+          <div class="no-food-results">
+            <i class="fas fa-database"></i>
+            <p>Food database not loaded</p>
+          </div>
+        `;
+        return;
+      }
+      
+      let allFoods = [];
+      
+      // Get foods based on filter
+      if (currentFilter === 'all') {
+        allFoods = window.foodListData.getAllFoodsArray();
+      } else {
+        allFoods = window.foodListData.getFoodsByCategory(currentFilter).map(food => ({
+          ...food,
+          category: currentFilter
+        }));
+      }
+      
+      // Apply search filter
+      if (currentSearchQuery) {
+        allFoods = allFoods.filter(food => 
+          food.name.toLowerCase().includes(currentSearchQuery)
+        );
+      }
+      
+      // Check if empty
+      if (allFoods.length === 0) {
+        container.innerHTML = `
+          <div class="no-food-results">
+            <i class="fas fa-search"></i>
+            <p>No food items found</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Render food items
+      container.innerHTML = allFoods.map(food => {
+        const isAdded = todayPlan.some(item => item.id === food.id);
+        return `
+          <div class="inline-food-item ${isAdded ? 'added' : ''}" onclick="addFoodToPlan('${food.id}')">
+            <div class="inline-food-icon">${food.icon}</div>
+            <div class="inline-food-info">
+              <div class="inline-food-name">${food.name}</div>
+              <div class="inline-food-meta">
+                <span><i class="fas fa-fire"></i> ${food.calories} cal</span>
+                <span><i class="fas fa-drumstick-bite"></i> ${food.protein}g</span>
+              </div>
+            </div>
+            <button class="inline-add-btn ${isAdded ? 'added' : ''}">
+              <i class="fas ${isAdded ? 'fa-check' : 'fa-plus'}"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========== ADD FOOD TO TODAY'S PLAN ==========
+    function addFoodToPlan(foodId) {
+      // Check for duplicates
+      if (todayPlan.some(item => item.id === foodId)) {
+        showToast('Already added to plan!', 'warning');
+        return;
+      }
+      
+      // Check if foodListData exists
+      if (typeof window.foodListData === 'undefined') {
+        showToast('Food database not available', 'error');
+        return;
+      }
+      
+      // Find food from database
+      const food = window.foodListData.getFoodById(foodId);
+      if (!food) {
+        showToast('Food not found!', 'error');
+        return;
+      }
+      
+      // Add to today's plan
+      todayPlan.push({
+        ...food,
+        addedAt: Date.now(),
+        consumed: false
+      });
+      
+      // Save to localStorage
+      localStorage.setItem('todayPlan', JSON.stringify(todayPlan));
+      
+      // Update UI
+      renderTodayPlan();
+      renderFoodItems();
+      updateNutritionDashboard();
+      
+      showToast(`${food.name} added to plan!`, 'success');
+    }
+
+    // ========== RENDER TODAY'S PLAN ==========
+    function renderTodayPlan() {
+      const mealList = document.getElementById('mealList');
+      
+      if (todayPlan.length === 0) {
+        mealList.innerHTML = '<p class="no-meals-msg" id="noMealsMsg">No meals added yet!</p>';
+        return;
+      }
+      
+      mealList.innerHTML = todayPlan.map((meal, index) => {
+        const isConsumed = consumedMeals.some(item => item.id === meal.id);
+        const badgeClass = meal.badge || 'healthy';
+        
+        return `
+          <div class="meal-item ${isConsumed ? 'consumed' : ''}" data-id="${meal.id}">
+            <div class="meal-checkbox" onclick="toggleMealConsumption('${meal.id}')">
+              ${isConsumed ? '<i class="fas fa-check"></i>' : ''}
+            </div>
+            <span class="meal-icon">${meal.icon}</span>
+            <div class="meal-details">
+              <div class="meal-name">${meal.name}</div>
+              <div class="meal-nutrition">
+                <span>${meal.calories} cal</span>
+                <span>${meal.protein}g protein</span>
+              </div>
+            </div>
+            <span class="meal-badge ${badgeClass}">${badgeClass}</span>
+            <button class="meal-delete" onclick="removeMealFromPlan('${meal.id}')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========== TOGGLE MEAL CONSUMPTION ==========
+    function toggleMealConsumption(foodId) {
+      const isConsumed = consumedMeals.some(item => item.id === foodId);
+      
+      if (isConsumed) {
+        consumedMeals = consumedMeals.filter(item => item.id !== foodId);
+      } else {
+        const meal = todayPlan.find(item => item.id === foodId);
+        if (meal) {
+          consumedMeals.push({...meal, consumedAt: Date.now()});
+        }
+      }
+      
+      localStorage.setItem('consumedMeals', JSON.stringify(consumedMeals));
+      
+      renderTodayPlan();
+      updateNutritionDashboard();
+    }
+
+    // ========== REMOVE MEAL FROM PLAN ==========
+    function removeMealFromPlan(foodId) {
+      const meal = todayPlan.find(item => item.id === foodId);
+      
+      todayPlan = todayPlan.filter(item => item.id !== foodId);
+      consumedMeals = consumedMeals.filter(item => item.id !== foodId);
+      
+      localStorage.setItem('todayPlan', JSON.stringify(todayPlan));
+      localStorage.setItem('consumedMeals', JSON.stringify(consumedMeals));
+      
+      renderTodayPlan();
+      renderFoodItems();
+      updateNutritionDashboard();
+      
+      showToast(`${meal?.name || 'Meal'} removed!`, 'warning');
+    }
+
+    // ========== UPDATE NUTRITION DASHBOARD ==========
+    function updateNutritionDashboard() {
+      const totals = consumedMeals.reduce((acc, meal) => {
+        acc.calories += meal.calories || 0;
+        acc.protein += meal.protein || 0;
+        acc.carbs += meal.carbs || 0;
+        acc.fat += meal.fat || 0;
+        acc.fiber += meal.fiber || 0;
+        return acc;
+      }, { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
+      
+      document.getElementById('dailyCalories').textContent = totals.calories;
+      document.getElementById('dailyProtein').textContent = totals.protein + 'g';
+      document.getElementById('dailyCarbs').textContent = totals.carbs + 'g';
+      
+      document.getElementById('totalCaloriesDash').textContent = totals.calories;
+      document.getElementById('totalProtein').textContent = totals.protein + 'g';
+      document.getElementById('totalItems').textContent = todayPlan.length;
+      
+      const dailyGoal = getDailyGoal();
+      const progress = Math.min((totals.calories / dailyGoal) * 100, 100);
+      
+      const progressFill = document.getElementById('progressFill');
+      progressFill.style.width = progress + '%';
+      document.getElementById('progressText').textContent = Math.round(progress) + '%';
+      
+      if (progress >= 100) {
+        progressFill.style.background = 'var(--gradient-fire)';
+      } else if (progress >= 80) {
+        progressFill.style.background = 'var(--gradient-sunset)';
+      } else {
+        progressFill.style.background = 'var(--gradient-rainbow)';
+        progressFill.style.backgroundSize = '200% 100%';
+      }
+    }
+
+    // ========== INITIALIZE TODAY'S FOOD PLAN ==========
+    function initTodayFoodPlan() {
+      todayPlan = JSON.parse(localStorage.getItem('todayPlan')) || [];
+      consumedMeals = JSON.parse(localStorage.getItem('consumedMeals')) || [];
+      
+      const lastDate = localStorage.getItem('foodPlanDate');
+      const today = new Date().toDateString();
+      
+      if (lastDate !== today) {
+        consumedMeals = [];
+        localStorage.setItem('consumedMeals', JSON.stringify(consumedMeals));
+        localStorage.setItem('foodPlanDate', today);
+      }
+      
+      renderTodayPlan();
+      updateNutritionDashboard();
+      
+      console.log('✅ Today\'s Food Plan Initialized!');
+    }
+
+  </script>
+
+</body>
+</html>
